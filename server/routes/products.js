@@ -1,5 +1,6 @@
 const express = require("express");
 const { body, param, matchedData } = require("express-validator");
+const isURL = require("validator/lib/isURL");
 
 const products = require("../models/products");
 const validate = require("./validate");
@@ -9,6 +10,11 @@ const router = express.Router();
 
 const MAX_ID = 2147483647;
 const NOT_FOUND = { message: "Product not found." };
+
+// Like https://example.com/muffins.jpg, or /samples/muffins.jpg on this site.
+function isImageAddress(value) {
+  return /^\/[\w-][\w./-]*$/.test(value) || isURL(value, { protocols: ["http", "https"], require_protocol: true });
+}
 
 const checkId = [
   param("id").isInt({ min: 1, max: MAX_ID }),
@@ -22,11 +28,11 @@ const checkProduct = [
     .isString().trim().isLength({ min: 6, max: 255 }),
   body("price", "The price must be a number of at least 0.01.")
     .isFloat({ min: 0.01, max: 99999999 }),
-  body("imageUrl", "The image URL must be a full http or https address.")
+  body("imageUrl", "The image must be a full http or https address, or a path on this site.")
     .optional({ values: "falsy" })
     .isString()
     .isLength({ max: 1024 })
-    .isURL({ protocols: ["http", "https"], require_protocol: true }),
+    .custom(isImageAddress),
   validate
 ];
 

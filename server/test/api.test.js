@@ -13,6 +13,7 @@ const { pool, createTables } = require("../db");
 
 let server;
 let base;
+let samples;
 
 const token = jwt.sign({ id: 1 }, process.env.TOKEN_SECRET, { expiresIn: "1h" });
 
@@ -42,6 +43,7 @@ const callAs = (method, path, body) => call(method, path, body, { "auth-token": 
 before(async () => {
   await pool.query("DROP TABLE IF EXISTS users, products");
   await Promise.all([createTables(), createTables(), createTables()]);
+  samples = (await pool.query("SELECT title FROM products")).rows;
   await new Promise((resolve) => { server = app.listen(0, "127.0.0.1", resolve); });
   base = `http://127.0.0.1:${server.address().port}`;
 });
@@ -53,6 +55,20 @@ after(async () => {
 
 test("health check", async () => {
   assert.deepEqual((({ status, text }) => ({ status, text }))(await call("GET", "/health")), { status: 200, text: "ok" });
+});
+
+test("a new shop gets the sample products, once", async () => {
+  // Three copies of the app created the tables at the same moment.
+  assert.equal(samples.length, 3);
+  // The table is empty now, as if somebody deleted them all.
+  await createTables();
+  assert.deepEqual((await call("GET", "/api/products")).data, []);
+});
+
+test("an unknown API address is a 404, not a page", async () => {
+  const missing = await call("GET", "/api/nope");
+  assert.equal(missing.status, 404);
+  assert.equal(missing.data.message, "Not found.");
 });
 
 test("creating the tables again keeps the data", async () => {
@@ -79,6 +95,12 @@ test("products: add, read, change, delete", async () => {
   assert.deepEqual((await call("GET", "/api/products")).data, []);
 });
 
+test("products: a picture on this site is allowed", async () => {
+  const added = await callAs("POST", "/api/products", { ...muffins, imageUrl: "/samples/muffins.jpg" });
+  assert.equal(added.status, 200);
+  assert.equal(added.data.imageUrl, "/samples/muffins.jpg");
+});
+
 test("products: missing ones are 404, impossible ids are 400", async () => {
   for (const [method, body] of [["GET"], ["PUT", muffins], ["DELETE"]]) {
     assert.equal((await callAs(method, "/api/products/999", body)).status, 404, method);
@@ -92,7 +114,8 @@ test("products: bad input is refused and changes nothing", async () => {
   const { id } = (await callAs("POST", "/api/products", muffins)).data;
   const bad = [
     { title: "short" }, { title: ["an array", "of titles"] }, { description: "" }, { price: "free" },
-    { price: 0 }, { price: 0.001 }, { price: 1e12 }, { imageUrl: "javascript:alert(1)" }
+    { price: 0 }, { price: 0.001 }, { price: 1e12 }, { imageUrl: "javascript:alert(1)" },
+    { imageUrl: "//evil.example/x.jpg" }, { imageUrl: "muffins.jpg" }
   ];
   for (const change of bad) {
     const body = { ...muffins, ...change };
