@@ -31,7 +31,7 @@
       <div class="row row-cols-1 row-cols-md-3 g-4">
         <div class="col">
           <div class="card h-100">
-            <img src="../assets/pic1.jpg" class="card-img-top" alt="picture 1" />
+            <img src="/samples/muffins.jpg" class="card-img-top" alt="picture 1" />
             <div class="card-body">
               <h5 class="card-title">24 Baked Muffins</h5>
               <p class="card-text">
@@ -48,7 +48,7 @@
         </div>
         <div class="col">
           <div class="card h-100">
-            <img src="../assets/pic2.jpg" class="card-img-top" alt="picture 2" />
+            <img src="/samples/cupcakes.jpg" class="card-img-top" alt="picture 2" />
             <div class="card-body">
               <h5 class="card-title">6 Baked Muffins</h5>
               <p class="card-text">
@@ -64,7 +64,7 @@
         </div>
         <div class="col">
           <div class="card h-100">
-            <img src="../assets/pic3.jpg" class="card-img-top" alt="picture 3" />
+            <img src="/samples/cookies.jpg" class="card-img-top" alt="picture 3" />
             <div class="card-body">
               <h5 class="card-title">6 Baked Cookies</h5>
               <p class="card-text">

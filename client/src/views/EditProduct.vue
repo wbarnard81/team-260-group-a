@@ -63,7 +63,7 @@ async function submit() {
       </div>
       <div class="mb-3">
         <label class="form-label" for="imageUrl">Image URL (optional)</label>
-        <input id="imageUrl" v-model="product.imageUrl" type="url" maxlength="1024" class="form-control" />
+        <input id="imageUrl" v-model="product.imageUrl" maxlength="1024" class="form-control" />
       </div>
       <button class="btn btn-primary" :disabled="busy">Save</button>
       <router-link class="btn btn-link" to="/products">Back to products</router-link>

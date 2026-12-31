@@ -1,0 +1,23 @@
+{
+  "name": "online-shop",
+  "version": "1.0.0",
+  "description": "A small online shop: Vue front end, Express API and PostgreSQL",
+  "private": true,
+  "license": "MIT",
+  "author": "Werner Barnard",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "build": "npm run build -w client",
+    "start": "node --env-file-if-exists=server/.env server/server.js",
+    "dev:api": "npm run dev -w server",
+    "dev:client": "npm run dev -w client",
+    "lint": "npm run lint -w client",
+    "test": "npm test -w server"
+  }
+}
