@@ -36,6 +36,8 @@ async function call(method, path, body) {
 export const register = (user) => call("POST", "/users/register", user);
 export const login = (user) => call("POST", "/users/login", user);
 
+export const getShop = () => call("GET", "/shop");
+
 export const getProducts = () => call("GET", "/products");
 export const getProduct = (id) => call("GET", `/products/${id}`);
 export const addProduct = (product) => call("POST", "/products", product);

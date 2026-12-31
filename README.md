@@ -26,6 +26,7 @@ sample products.
 |---|---|
 | `DATABASE_URL` | PostgreSQL connection string (required) |
 | `TOKEN_SECRET` | Signs the login tokens: any long random text, for example from `openssl rand -hex 32` (required) |
+| `SHOP_NAME` | The name shown on every page. Defaults to "Name Not Set" |
 | `PORT` | Defaults to 3000 |
 
 `/health` answers `ok`, or 503 when the database can't be reached.
@@ -42,6 +43,8 @@ before the first deploy:
 2. Create a database for the project and link it. That sets `DATABASE_URL`.
 3. Add `TOKEN_SECRET` as an environment variable. It isn't needed while
    building.
+   `SHOP_NAME` is optional. It is read while the app runs, so changing it needs
+   a restart but no new build.
 4. Deploy, or push to the branch.
 
 Pushstack sets `PORT` itself. Changing `TOKEN_SECRET` logs everyone out.
