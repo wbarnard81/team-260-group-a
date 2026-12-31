@@ -1,67 +1,66 @@
+<script setup>
+import { onMounted, ref } from "vue";
+import { deleteProduct, getProducts } from "../api";
+import { loggedIn } from "../session";
+
+const products = ref([]);
+const loading = ref(true);
+const message = ref("");
+const error = ref("");
+
+async function load() {
+  try {
+    products.value = await getProducts();
+  } catch (problem) {
+    error.value = problem.message;
+  } finally {
+    loading.value = false;
+  }
+}
+
+async function remove(product) {
+  if (!window.confirm(`Delete "${product.title}"?`)) return;
+  message.value = "";
+  error.value = "";
+  try {
+    message.value = (await deleteProduct(product.id)).message;
+  } catch (problem) {
+    error.value = problem.message;
+  }
+  await load();
+}
+
+onMounted(load);
+</script>
+
 <template>
   <div class="container">
     <h1 class="text-center my-5">Our Products</h1>
-    <div v-if="this.message" class="alert alert-success" role="alert">{{ this.message }}</div>
+    <div v-if="message" class="alert alert-success" role="status">{{ message }}</div>
+    <div v-if="error" class="alert alert-danger" role="alert">{{ error }}</div>
 
-    <div>
-      <a href="/product/add" class="btn btn-dark mb-4">Add Product</a>
-    </div>
+    <p v-if="loggedIn">
+      <router-link to="/product/add" class="btn btn-dark">Add Product</router-link>
+    </p>
+    <p v-else><router-link to="/login">Log in</router-link> to add or change products.</p>
 
-    <div class="row row-cols-4">
-      <div class="col mb-4" v-for="product in products" :key="product.id">
-        <div class="card">
-          <img :src="product.imageUrl" class="card-img-top" :alt="product.title" />
+    <p v-if="!loading && !error && !products.length" class="text-center">There are no products yet.</p>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+      <div v-for="product in products" :key="product.id" class="col">
+        <div class="card h-100">
+          <img v-if="product.imageUrl" :src="product.imageUrl" class="card-img-top" :alt="product.title" />
           <div class="card-body">
-            <h5 class="card-title">{{ product.title }}</h5>
-            <p class="card-text">{{ product.description }}</p>
+            <h2 class="card-title h5 text-break">{{ product.title }}</h2>
+            <p class="card-text text-break">{{ product.description }}</p>
+            <p class="card-text fw-bold">R {{ product.price.toFixed(2) }}</p>
           </div>
-          <div class="card-footer">
-            <a class="btn btn-secondary btn-sm mr-4" :href="'/product/' + product._id">EDIT</a>
-            <a class="btn btn-danger btn-sm" @click="deleteProduct(product._id)">DELETE</a>
+          <div v-if="loggedIn" class="card-footer">
+            <router-link class="btn btn-secondary btn-sm me-3" :to="`/product/${product.id}`">Edit</router-link>
+            <button class="btn btn-danger btn-sm" type="button" @click="remove(product)">Delete</button>
           </div>
         </div>
       </div>
     </div>
   </div>
 </template>
-
-<script>
-const axios = require("axios");
-export default {
-  name: "Products",
-  data() {
-    return {
-      products: [],
-      message: "",
-    };
-  },
-  methods: {
-    getProducts() {
-      axios
-        .get(
-          "https://cors-anywhere.herokuapp.com/https://team-260-group-a.herokuapp.com/api/products"
-        )
-        .then((res) => {
-          this.products = res.data;
-        })
-        .catch((error) => {
-          console.log(error);
-        });
-    },
-    deleteProduct(id) {
-      axios
-        .delete(
-          `https://cors-anywhere.herokuapp.com/https://team-260-group-a.herokuapp.com/api/products/${id}`
-        )
-        .then((res) => {
-          this.getProducts();
-          this.message = res.data.message;
-        })
-        .catch((error) => console.log(error));
-    },
-  },
-  mounted() {
-    this.getProducts();
-  },
-};
-</script>

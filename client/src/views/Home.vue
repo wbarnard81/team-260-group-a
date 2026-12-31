@@ -1,13 +1,17 @@
+<script setup>
+import { shopName } from "../shop";
+</script>
+
 <template>
   <div>
-    <div class="jumbotron d-flex flex-column justify-content-center">
+    <div class="hero d-flex flex-column justify-content-center">
       <div class="bg-text">
-        <h1 class="display-3 align-self-center">Welcome To Our Online Shop</h1>
+        <h1 class="display-3 align-self-center text-break">Welcome To {{ shopName }}</h1>
         <p class="lead align-self-center">
           Have a look at our product for sale and if you do not find what you
           are looking for, drop us a mail.
         </p>
-        <hr class="my-4 bg-white" />
+        <hr class="my-4" />
         <p class="align-self-center">WE SELL ANYTHING</p>
         <a
           class="btn btn-secondary btn-lg align-self-center"
@@ -28,49 +32,55 @@
     </div>
 
     <div class="container pb-5 mb-5">
-      <div class="card-deck">
-        <div class="card">
-          <img src="../assets/pic1.jpg" class="card-img-top" alt="picture 1" />
-          <div class="card-body">
-            <h5 class="card-title">24 Backed Muffins</h5>
-            <p class="card-text">
-              Lorem ipsum dolor, sit amet consectetur adipisicing elit.
-              Accusantium animi, repellat laudantium odio, repudiandae mollitia
-              omnis possimus ab ut minus nesciunt porro repellendus et, facilis
-              debitis. Maiores minima necessitatibus dolores at reprehenderit.
-            </p>
-          </div>
-          <div class="card-footer">
-            <small class="text-muted">R 49.99</small>
-          </div>
-        </div>
-        <div class="card">
-          <img src="../assets/pic2.jpg" class="card-img-top" alt="picture 2" />
-          <div class="card-body">
-            <h5 class="card-title">6 Backed Muffins</h5>
-            <p class="card-text">
-              Lorem ipsum dolor sit amet consectetur adipisicing elit. Provident
-              corporis ut, ipsa sapiente repellat, eos voluptatem temporibus
-              ullam molestiae ratione exercitationem!
-            </p>
-          </div>
-          <div class="card-footer">
-            <small class="text-muted">R19.99</small>
+      <div class="row row-cols-1 row-cols-md-3 g-4">
+        <div class="col">
+          <div class="card h-100">
+            <img src="/samples/muffins.jpg" class="card-img-top" alt="picture 1" />
+            <div class="card-body">
+              <h5 class="card-title">24 Baked Muffins</h5>
+              <p class="card-text">
+                Lorem ipsum dolor, sit amet consectetur adipisicing elit.
+                Accusantium animi, repellat laudantium odio, repudiandae mollitia
+                omnis possimus ab ut minus nesciunt porro repellendus et, facilis
+                debitis. Maiores minima necessitatibus dolores at reprehenderit.
+              </p>
+            </div>
+            <div class="card-footer">
+              <small class="text-body-secondary">R 49.99</small>
+            </div>
           </div>
         </div>
-        <div class="card">
-          <img src="../assets/pic3.jpg" class="card-img-top" alt="picture 3" />
-          <div class="card-body">
-            <h5 class="card-title">6 Backed Cookies</h5>
-            <p class="card-text">
-              Lorem ipsum dolor sit amet consectetur adipisicing elit. Iure
-              perferendis dolores repudiandae reiciendis officiis, eius
-              cupiditate. Possimus placeat maiores ut sunt laboriosam, cumque
-              omnis odio saepe, explicabo animi, consectetur distinctio!
-            </p>
+        <div class="col">
+          <div class="card h-100">
+            <img src="/samples/cupcakes.jpg" class="card-img-top" alt="picture 2" />
+            <div class="card-body">
+              <h5 class="card-title">6 Baked Muffins</h5>
+              <p class="card-text">
+                Lorem ipsum dolor sit amet consectetur adipisicing elit. Provident
+                corporis ut, ipsa sapiente repellat, eos voluptatem temporibus
+                ullam molestiae ratione exercitationem!
+              </p>
+            </div>
+            <div class="card-footer">
+              <small class="text-body-secondary">R 19.99</small>
+            </div>
           </div>
-          <div class="card-footer">
-            <small class="text-muted">R21.99</small>
+        </div>
+        <div class="col">
+          <div class="card h-100">
+            <img src="/samples/cookies.jpg" class="card-img-top" alt="picture 3" />
+            <div class="card-body">
+              <h5 class="card-title">6 Baked Cookies</h5>
+              <p class="card-text">
+                Lorem ipsum dolor sit amet consectetur adipisicing elit. Iure
+                perferendis dolores repudiandae reiciendis officiis, eius
+                cupiditate. Possimus placeat maiores ut sunt laboriosam, cumque
+                omnis odio saepe, explicabo animi, consectetur distinctio!
+              </p>
+            </div>
+            <div class="card-footer">
+              <small class="text-body-secondary">R 21.99</small>
+            </div>
           </div>
         </div>
       </div>
@@ -78,21 +88,13 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: "Home",
-  components: {},
-  mounted() {}
-};
-</script>
-
 <style scoped>
-.jumbotron {
+.hero {
   background-image: url("../assets/shopbackground.jpg");
   background-repeat: no-repeat;
   background-position: center;
   background-size: cover;
-  height: 60vh;
+  min-height: 60vh;
 }
 
 .bg-text {

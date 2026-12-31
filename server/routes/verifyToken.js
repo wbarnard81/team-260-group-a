@@ -1,14 +1,11 @@
 const jwt = require("jsonwebtoken");
 
+// Lets the request through only with a valid login token.
 module.exports = function (req, res, next) {
-  const token = req.header("auth-token");
-  if (!token) return res.status(401).send({ message: "Access Denied." });
-
   try {
-    const verified = jwt.verify(token, process.env.TOKEN_SECRET);
-    req.user = verified;
-    next();
-  } catch (error) {
-    res.status(400).send({ message: "Invalid Token" });
+    req.user = jwt.verify(req.header("auth-token"), process.env.TOKEN_SECRET);
+  } catch {
+    return res.status(401).json({ message: "Please log in first." });
   }
+  next();
 };

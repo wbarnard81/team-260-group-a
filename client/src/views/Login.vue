@@ -1,61 +1,57 @@
+<script setup>
+import { reactive, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { login } from "../api";
+import { logIn } from "../session";
+
+const route = useRoute();
+const router = useRouter();
+const user = reactive({ email: "", password: "" });
+const error = ref("");
+const busy = ref(false);
+
+async function submit() {
+  busy.value = true;
+  error.value = "";
+  try {
+    logIn(await login(user));
+    // Back to the page that asked for the login, only within this shop.
+    const next = String(route.query.next || "");
+    router.push(/^\/(?!\/)/.test(next) ? next : "/products");
+  } catch (problem) {
+    error.value = problem.message;
+  } finally {
+    busy.value = false;
+  }
+}
+</script>
+
 <template>
-  <div class="d-flex justify-content-center">
-    <div class="col-6">
-      <h1>Login into your Account</h1>
-      <div v-if="this.message" class="alert alert-success" role="alert">
-        {{ this.message }}
-      </div>
-      <form>
-        <div class="form-group">
-          <label for="email">Email</label>
-          <input type="email" class="form-control" v-model="user.email" />
-        </div>
-        <div class="form-group">
-          <label for="password">Password</label>
-          <input type="password" class="form-control" v-model="user.password" />
-        </div>
-        <button @click.prevent="loginUser()" class="btn btn-primary">
-          Submit
-        </button>
-      </form>
+  <div class="container pt-4 narrow">
+    <h1>Login into your Account</h1>
+    <div v-if="route.query.registered" class="alert alert-success" role="status">
+      You have been registered. You can log in now.
     </div>
+    <div v-else-if="route.query.next && !error" class="alert alert-info" role="status">
+      Please log in first.
+    </div>
+    <div v-if="error" class="alert alert-danger" role="alert">{{ error }}</div>
+    <form @submit.prevent="submit">
+      <div class="mb-3">
+        <label class="form-label" for="email">Email</label>
+        <input id="email" v-model="user.email" type="email" class="form-control" autocomplete="email" required />
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="password">Password</label>
+        <input id="password" v-model="user.password" type="password" class="form-control" autocomplete="current-password" required />
+      </div>
+      <button class="btn btn-primary" :disabled="busy">Log in</button>
+    </form>
   </div>
 </template>
 
-<script>
-const axios = require("axios");
-
-export default {
-  name: "Login",
-  data() {
-    return {
-      user: {
-        email: "",
-        password: ""
-      },
-      message: "",
-      userJWT: ""
-    };
-  },
-  methods: {
-    loginUser() {
-      axios
-        .post(
-          "https://cors-anywhere.herokuapp.com/https://team-260-group-a.herokuapp.com/api/users/login",
-          this.user
-        )
-        .then((res) => {
-          console.log(res);
-          if (res.status === 200) {
-            this.message = "You have successfully logged in.";
-            this.userJWT = res.data;
-          }
-          // this.$router.push("/");
-        })
-        .catch((error) => {
-          console.log(error);
-        });
-    }
-  }
-};
-</script>
+<style scoped>
+.narrow {
+  max-width: 40rem;
+}
+</style>
