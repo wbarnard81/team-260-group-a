@@ -1,8 +1,12 @@
+<script setup>
+import { shopName } from "../shop";
+</script>
+
 <template>
   <div>
     <div class="hero d-flex flex-column justify-content-center">
       <div class="bg-text">
-        <h1 class="display-3 align-self-center">Welcome To Our Online Shop</h1>
+        <h1 class="display-3 align-self-center text-break">Welcome To {{ shopName }}</h1>
         <p class="lead align-self-center">
           Have a look at our product for sale and if you do not find what you
           are looking for, drop us a mail.

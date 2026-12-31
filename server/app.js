@@ -26,6 +26,11 @@ app.get("/secret", auth, (req, res) => {
   res.send({ message: "You should not be able to see this." });
 });
 
+// What the front end needs to know about this shop.
+app.get("/api/shop", (req, res) => {
+  res.json({ name: process.env.SHOP_NAME?.trim() || "Name Not Set" });
+});
+
 app.use("/api/users", require("./routes/users"));
 app.use("/api/products", require("./routes/products"));
 

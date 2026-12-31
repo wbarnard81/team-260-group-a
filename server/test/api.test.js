@@ -65,6 +65,22 @@ test("a new shop gets the sample products, once", async () => {
   assert.deepEqual((await call("GET", "/api/products")).data, []);
 });
 
+test("the shop's name comes from SHOP_NAME, with a default", async () => {
+  const before = process.env.SHOP_NAME;
+  const name = async () => (await call("GET", "/api/shop")).data.name;
+  try {
+    delete process.env.SHOP_NAME;
+    assert.equal(await name(), "Name Not Set");
+    process.env.SHOP_NAME = "  ";
+    assert.equal(await name(), "Name Not Set");
+    process.env.SHOP_NAME = "Ouma's <b>Bakery</b> & Café";
+    assert.equal(await name(), "Ouma's <b>Bakery</b> & Café");
+  } finally {
+    if (before === undefined) delete process.env.SHOP_NAME;
+    else process.env.SHOP_NAME = before;
+  }
+});
+
 test("an unknown API address is a 404, not a page", async () => {
   const missing = await call("GET", "/api/nope");
   assert.equal(missing.status, 404);

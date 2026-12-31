@@ -1,6 +1,7 @@
 <script setup>
 import { useRouter } from "vue-router";
 import { loggedIn, logOut } from "./session";
+import { shopName } from "./shop";
 
 const router = useRouter();
 
@@ -13,8 +14,9 @@ function leave() {
 <template>
   <div class="d-flex flex-column min-vh-100">
     <nav class="navbar navbar-expand bg-light flex-wrap px-3">
-      <router-link class="navbar-brand" to="/">
-        <img class="logo" src="./assets/logo.png" alt="Online Shop" />
+      <router-link class="navbar-brand d-flex align-items-center gap-2 text-wrap text-break" to="/">
+        <img class="logo" src="./assets/logo.png" alt="Home" />
+        {{ shopName }}
       </router-link>
       <ul class="navbar-nav flex-wrap ms-auto fw-bold">
         <li class="nav-item"><router-link class="nav-link" to="/">Home</router-link></li>
@@ -37,13 +39,17 @@ function leave() {
       <router-view :key="$route.path" />
     </main>
 
-    <footer class="bg-dark text-white text-center py-3">Online Shop. 2020</footer>
+    <footer class="bg-dark text-white text-center py-3">{{ shopName }}</footer>
   </div>
 </template>
 
 <style scoped>
+/* Only the cart: the rest of the picture is an old name. */
 .logo {
-  width: 200px;
-  max-width: 50vw;
+  flex: none;
+  width: 46px;
+  height: 51px;
+  object-fit: cover;
+  object-position: left;
 }
 </style>
