@@ -7,11 +7,14 @@ if (!process.env.TEST_DATABASE_URL) throw new Error("TEST_DATABASE_URL is not se
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
 process.env.TOKEN_SECRET = "test-secret";
 
+const jwt = require("jsonwebtoken");
 const app = require("../app");
 const { pool, createTables } = require("../db");
 
 let server;
 let base;
+
+const token = jwt.sign({ id: 1 }, process.env.TOKEN_SECRET, { expiresIn: "1h" });
 
 async function call(method, path, body, headers = {}) {
   const res = await fetch(base + path, {
@@ -33,6 +36,9 @@ const muffins = {
 };
 const person = { name: "Test Person", email: "Test@Example.com", password: "correct-horse" };
 
+// The same call by somebody who is logged in.
+const callAs = (method, path, body) => call(method, path, body, { "auth-token": token });
+
 before(async () => {
   await pool.query("DROP TABLE IF EXISTS users, products");
   await Promise.all([createTables(), createTables(), createTables()]);
@@ -50,59 +56,76 @@ test("health check", async () => {
 });
 
 test("creating the tables again keeps the data", async () => {
-  await call("POST", "/api/products", muffins);
+  await callAs("POST", "/api/products", muffins);
   await createTables();
   assert.equal((await call("GET", "/api/products")).data.length, 1);
 });
 
 test("products: add, read, change, delete", async () => {
-  const added = await call("POST", "/api/products", muffins);
+  const added = await callAs("POST", "/api/products", muffins);
   assert.equal(added.status, 200);
   assert.equal(added.data.price, 49.99);
   const path = `/api/products/${added.data.id}`;
 
-  const changed = await call("PUT", path, { ...muffins, price: 19.5, imageUrl: "" });
+  const changed = await callAs("PUT", path, { ...muffins, price: 19.5, imageUrl: "" });
   assert.equal(changed.status, 200);
   const read = (await call("GET", path)).data;
   assert.equal(read.price, 19.5);
   assert.equal(read.imageUrl, null);
   assert.equal(read.title, muffins.title);
 
-  assert.equal((await call("DELETE", path)).status, 200);
+  assert.equal((await callAs("DELETE", path)).status, 200);
   assert.equal((await call("GET", path)).status, 404);
   assert.deepEqual((await call("GET", "/api/products")).data, []);
 });
 
 test("products: missing ones are 404, impossible ids are 400", async () => {
   for (const [method, body] of [["GET"], ["PUT", muffins], ["DELETE"]]) {
-    assert.equal((await call(method, "/api/products/999", body)).status, 404, method);
+    assert.equal((await callAs(method, "/api/products/999", body)).status, 404, method);
     for (const id of ["abc", "0", "99999999999"]) {
-      assert.equal((await call(method, `/api/products/${id}`, body)).status, 400, `${method} ${id}`);
+      assert.equal((await callAs(method, `/api/products/${id}`, body)).status, 400, `${method} ${id}`);
     }
   }
 });
 
 test("products: bad input is refused and changes nothing", async () => {
-  const { id } = (await call("POST", "/api/products", muffins)).data;
+  const { id } = (await callAs("POST", "/api/products", muffins)).data;
   const bad = [
     { title: "short" }, { title: ["an array", "of titles"] }, { description: "" }, { price: "free" },
     { price: 0 }, { price: 0.001 }, { price: 1e12 }, { imageUrl: "javascript:alert(1)" }
   ];
   for (const change of bad) {
     const body = { ...muffins, ...change };
-    assert.equal((await call("POST", "/api/products", body)).status, 400, JSON.stringify(change));
-    assert.equal((await call("PUT", `/api/products/${id}`, body)).status, 400, JSON.stringify(change));
+    assert.equal((await callAs("POST", "/api/products", body)).status, 400, JSON.stringify(change));
+    assert.equal((await callAs("PUT", `/api/products/${id}`, body)).status, 400, JSON.stringify(change));
   }
-  assert.equal((await call("POST", "/api/products")).status, 400);
-  assert.equal((await call("POST", "/api/products", "{not json")).status, 400);
+  assert.equal((await callAs("POST", "/api/products")).status, 400);
+  assert.equal((await callAs("POST", "/api/products", "{not json")).status, 400);
   const all = (await call("GET", "/api/products")).data;
   assert.equal(all.length, 1);
   assert.equal(all[0].title, muffins.title);
 });
 
+test("products: anyone can look, only a logged-in person can change", async () => {
+  const { id } = (await callAs("POST", "/api/products", muffins)).data;
+  const path = `/api/products/${id}`;
+  const forged = jwt.sign({ id: 1 }, "another-secret");
+  const expired = jwt.sign({ id: 1 }, process.env.TOKEN_SECRET, { expiresIn: -1 });
+  const unsigned = jwt.sign({ id: 1 }, "", { algorithm: "none" });
+
+  for (const bad of [undefined, "", "nonsense", forged, expired, unsigned]) {
+    const headers = bad === undefined ? {} : { "auth-token": bad };
+    assert.equal((await call("POST", "/api/products", muffins, headers)).status, 401, bad);
+    assert.equal((await call("PUT", path, { ...muffins, title: "Changed title" }, headers)).status, 401, bad);
+    assert.equal((await call("DELETE", path, undefined, headers)).status, 401, bad);
+  }
+  assert.equal((await call("GET", path)).data.title, muffins.title);
+  assert.equal((await call("GET", "/api/products")).data.length, 1);
+});
+
 test("SQL in a field is stored as text", async () => {
   const title = "'); DROP TABLE products; --";
-  await call("POST", "/api/products", { ...muffins, title });
+  await callAs("POST", "/api/products", { ...muffins, title });
   assert.equal((await call("GET", "/api/products")).data[0].title, title);
 });
 
@@ -117,7 +140,7 @@ test("register, log in, and use the token", async () => {
   assert.equal(login.status, 200);
   assert.equal((await call("GET", "/secret", undefined, { "auth-token": login.text })).status, 200);
   assert.equal((await call("GET", "/secret")).status, 401);
-  assert.equal((await call("GET", "/secret", undefined, { "auth-token": "nonsense" })).status, 400);
+  assert.equal((await call("GET", "/secret", undefined, { "auth-token": "nonsense" })).status, 401);
 });
 
 test("nobody can register as an admin", async () => {

@@ -10,16 +10,18 @@ const router = express.Router();
 
 const WRONG_LOGIN = { message: "Username or Password incorrect" };
 
-const checkEmail = body("email").isString().trim().toLowerCase().isEmail();
+const checkEmail = body("email", "Enter a valid email address.")
+  .isString().trim().toLowerCase().isEmail();
 // bcrypt ignores everything after 72 bytes, so longer passwords are refused.
-const checkPassword = body("password")
+const checkPassword = body("password", "The password must be 6 to 72 characters.")
   .isString()
   .isLength({ min: 6 })
   .custom((value) => Buffer.byteLength(String(value)) <= 72);
 
 router.post(
   "/register",
-  body("name").isString().trim().isLength({ min: 2, max: 255 }),
+  body("name", "The name must be 2 to 255 characters.")
+    .isString().trim().isLength({ min: 2, max: 255 }),
   checkEmail,
   checkPassword,
   validate,

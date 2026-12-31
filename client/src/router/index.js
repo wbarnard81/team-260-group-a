@@ -1,57 +1,37 @@
-import Vue from "vue";
-import VueRouter from "vue-router";
+import { createRouter, createWebHistory } from "vue-router";
+import { loggedIn } from "../session";
 import Home from "../views/Home.vue";
 import About from "../views/About.vue";
 import Register from "../views/Register.vue";
 import Login from "../views/Login.vue";
 import Products from "../views/Products.vue";
-import AddProduct from "../views/Products/Add.vue";
-import EditProduct from "../views/Products/Edit.vue";
+import EditProduct from "../views/EditProduct.vue";
+import NotFound from "../views/NotFound.vue";
 
-Vue.use(VueRouter);
+const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    { path: "/", name: "Home", component: Home },
+    { path: "/about", name: "About", component: About },
+    { path: "/register", name: "Register", component: Register },
+    { path: "/login", name: "Login", component: Login },
+    { path: "/products", name: "Products", component: Products },
+    { path: "/product/add", name: "Add Product", component: EditProduct, meta: { login: true } },
+    {
+      path: "/product/:id(\\d+)",
+      name: "Edit Product",
+      component: EditProduct,
+      props: true,
+      meta: { login: true }
+    },
+    { path: "/:path(.*)*", name: "Not Found", component: NotFound }
+  ]
+});
 
-const routes = [
-  {
-    path: "/",
-    name: "Home",
-    component: Home
-  },
-  {
-    path: "/about",
-    name: "About",
-    component: About
-  },
-  {
-    path: "/register",
-    name: "Register",
-    component: Register
-  },
-  {
-    path: "/login",
-    name: "Login",
-    component: Login
-  },
-  {
-    path: "/products",
-    name: "Products",
-    component: Products
-  },
-  {
-    path: "/product/:id",
-    name: "Edit Product",
-    component: EditProduct
-  },
-  {
-    path: "/product/add",
-    name: "Add Product",
-    component: AddProduct
-  }
-];
-
-const router = new VueRouter({
-  mode: "history",
-  base: process.env.BASE_URL,
-  routes
+// This only saves a visitor from filling in a form for nothing; the API is
+// what refuses changes without a login.
+router.beforeEach((to) => {
+  if (to.meta.login && !loggedIn.value) return { name: "Login", query: { next: to.fullPath } };
 });
 
 export default router;

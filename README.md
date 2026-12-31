@@ -5,7 +5,7 @@ PostgreSQL (`server/`).
 
 ## Run the API
 
-Needs Node.js 22.9 or newer and a PostgreSQL database.
+Needs Node.js 22.13 or newer and a PostgreSQL database.
 
 ```sh
 cd server
@@ -25,3 +25,21 @@ database can be reached.
 
 `npm test` runs the tests against `TEST_DATABASE_URL`, and **empties that
 database**.
+
+Anyone can see the products; adding, changing and deleting them needs a login.
+Any registered person can log in and do that.
+
+## Run the front end
+
+With the API running:
+
+```sh
+cd client
+npm install
+npm run dev
+```
+
+Then open the address it prints. The front end calls the API on its own
+address (`/api`); Vite passes those calls on to `http://localhost:3000`, or to
+`API_URL` if that is set. `npm run build` puts the finished site in
+`client/dist`, and `npm run lint` checks the code.
